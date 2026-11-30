@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodBridge — Save Lives</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E53935;--red-dark:#B71C1C;--red-light:#FFCDD2;
+  --bg:#0D0D0F;--bg2:#13131A;--bg3:#1A1A24;--bg4:#22222F;
+  --border:#2A2A3A;--border2:#3A3A50;
+  --text:#F0F0F8;--text2:#A0A0B8;--text3:#606078;
+  --cyan:#00D4FF;--green:#00E676;--orange:#FF9100;--purple:#BB86FC;
+  --yellow:#FFD600;
+  --radius:14px;--radius-sm:8px;
+  --glow-red:0 0 20px rgba(229,57,53,.4);
+  --glow-cyan:0 0 20px rgba(0,212,255,.3);
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;font-family:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+
+/* ===== SOS BANNER ===== */
+.sos-banner{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  background:linear-gradient(90deg,#7B0000,#E53935,#7B0000);
+  background-size:200% 100%;
+  animation:sosBg 2s linear infinite;
+  padding:10px 24px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  box-shadow:0 2px 20px rgba(229,57,53,.6);
+  display:none;
+}
+.sos-banner.active{display:flex}
+@keyframes sosBg{0%{background-position:0%}100%{background-position:200%}}
+.sos-pulse{
+  display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:white;flex:1;
+}
+.sos-dot{
+  width:12px;height:12px;border-radius:50%;background:white;
+  animation:blink .6s ease-in-out infinite;flex-shrink:0;
+}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+.sos-items{display:flex;gap:8px;flex-wrap:wrap}
+.sos-tag{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);
+  padding:4px 12px;border-radius:50px;font-size:12px;font-weight:800;color:white;
+  animation:sosShake .5s ease-in-out infinite alternate;
+}
+@keyframes sosShake{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+.sos-close{background:rgba(255,255,255,.2);color:white;border-radius:50px;padding:4px 14px;font-size:12px;font-weight:700}
+
+/* ===== NAV ===== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(13,13,15,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:60px;transition:top .3s;
+}
+nav.sos-pushed{top:40px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:var(--red);letter-spacing:-.5px}
+.logo svg{width:28px;height:28px;filter:drop-shadow(0 0 6px rgba(229,57,53,.6))}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{
+  padding:7px 14px;border-radius:var(--radius-sm);font-weight:600;font-size:13px;
+  color:var(--text2);transition:.2s;white-space:nowrap;
+}
+.nav-links a:hover,.nav-links a.active{background:rgba(229,57,53,.15);color:var(--red)}
+.nav-sos-btn{
+  background:var(--red);color:white;padding:7px 16px;border-radius:50px;
+  font-weight:800;font-size:12px;animation:sosPulseBtn 1.5s ease-in-out infinite;
+  display:flex;align-items:center;gap:6px;
+}
+@keyframes sosPulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.7)}50%{box-shadow:0 0 0 8px rgba(229,57,53,0)}}
+
+/* ===== HERO ===== */
+.hero{
+  margin-top:60px;
+  background:radial-gradient(ellipse at 30% 50%,rgba(229,57,53,.2) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 20%,rgba(0,212,255,.08) 0%,transparent 50%),
+             var(--bg);
+  padding:80px 24px 60px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(229,57,53,.12),transparent 70%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(32px,6vw,60px);font-weight:900;line-height:1.1;
+  background:linear-gradient(135deg,#fff 0%,var(--red-light) 50%,var(--red) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:16px;
+}
+.hero p{font-size:17px;color:var(--text2);max-width:580px;margin:0 auto 32px}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:50px;font-weight:700;font-size:15px;transition:.25s;letter-spacing:.2px}
+.btn-red{background:var(--red);color:white;box-shadow:var(--glow-red)}
+.btn-red:hover{background:var(--red-dark);transform:translateY(-2px);box-shadow:0 0 30px rgba(229,57,53,.6)}
+.btn-outline{background:transparent;border:2px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+.btn-cyan{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);color:var(--cyan)}
+.btn-cyan:hover{background:rgba(0,212,255,.2);box-shadow:var(--glow-cyan)}
+.hero-stats{
+  display:flex;justify-content:center;gap:0;flex-wrap:wrap;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  max-width:520px;margin:0 auto;overflow:hidden;
+}
+.stat{
+  flex:1;min-width:100px;padding:20px 16px;text-align:center;
+  border-right:1px solid var(--border);
+}
+.stat:last-child{border-right:none}
+.stat-val{font-size:30px;font-weight:900;color:var(--red)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ===== COOLDOWN BADGE ===== */
+.cooldown-ring{
+  position:relative;width:70px;height:70px;flex-shrink:0;
+}
+.cooldown-ring svg{transform:rotate(-90deg)}
+.cooldown-ring .ring-bg{fill:none;stroke:var(--border);stroke-width:5}
+.cooldown-ring .ring-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s}
+.cooldown-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:9px;font-weight:700;line-height:1.1;text-align:center;
+}
+
+/* ===== SECTIONS ===== */
+section{padding:60px 24px;max-width:1200px;margin:0 auto}
+.section-title{text-align:center;margin-bottom:36px}
+.section-title h2{font-size:28px;font-weight:900;color:var(--text)}
+.section-title p{color:var(--text2);margin-top:6px;font-size:15px}
+.section-line{width:40px;height:3px;background:var(--red);border-radius:2px;margin:10px auto 0}
+
+/* ===== TABS ===== */
+.tabs{display:flex;justify-content:center;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+.tab-btn{
+  padding:9px 20px;border-radius:50px;font-weight:700;font-size:13px;
+  background:var(--bg2);color:var(--text2);border:1px solid var(--border);transition:.2s;
+}
+.tab-btn.active,.tab-btn:hover{background:var(--red);color:white;border-color:var(--red)}
+
+/* ===== NEED CARDS ===== */
+.need-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.need-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;position:relative;transition:.25s;border-left:4px solid var(--red);
+  overflow:hidden;
+}
+.need-card::before{
+  content:'';position:absolute;top:0;right:0;width:100px;height:100px;
+  background:radial-gradient(circle,rgba(229,57,53,.06),transparent);
+  pointer-events:none;
+}
+.need-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.4);border-color:var(--red)}
+.need-card.rare{
+  border-left-color:var(--purple);
+  background:linear-gradient(135deg,rgba(187,134,252,.05),var(--bg2));
+}
+.need-card.rare::after{
+  content:'💎 RARE';position:absolute;top:12px;right:12px;
+  background:rgba(187,134,252,.2);border:1px solid rgba(187,134,252,.4);
+  color:var(--purple);font-size:10px;font-weight:800;padding:3px 10px;border-radius:50px;
+}
+.urgency{
+  display:inline-block;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;
+}
+.urgency-critical{background:rgba(229,57,53,.2);color:#FF5252;border:1px solid rgba(229,57,53,.3)}
+.urgency-moderate{background:rgba(255,145,0,.15);color:var(--orange);border:1px solid rgba(255,145,0,.3)}
+.urgency-normal{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.2)}
+.blood-type-big{font-size:36px;font-weight:900;color:var(--red);line-height:1;margin-bottom:6px}
+.need-card.rare .blood-type-big{color:var(--purple)}
+.need-card h3{font-size:16px;margin-bottom:4px;font-weight:700}
+.need-card .details{font-size:12px;color:var(--text2);margin-top:8px;line-height:2}
+.need-card .details span{display:flex;align-items:center;gap:5px}
+.respond-btn{
+  margin-top:14px;width:100%;padding:10px;background:var(--red);color:white;
+  border-radius:var(--radius-sm);font-weight:700;font-size:13px;transition:.2s;
+  border:1px solid transparent;
+}
+.respond-btn:hover{background:transparent;border-color:var(--red);color:var(--red)}
+.need-card.rare .respond-btn{background:var(--purple)}
+.need-card.rare .respond-btn:hover{background:transparent;border-color:var(--purple);color:var(--purple)}
+
+/* ===== HEATMAP ===== */
+.heatmap-container{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px;overflow-x:auto;
+}
+.heatmap-toolbar{
+  display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;
+}
+.heatmap-toolbar select{
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  padding:8px 14px;border-radius:var(--radius-sm);font-size:13px;
+}
+.heatmap-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.legend-box{width:14px;height:14px;border-radius:3px}
+.heatmap-grid{
+  display:grid;min-width:600px;
+}
+.heatmap-header{display:contents}
+.hm-cell{
+  padding:10px 6px;text-align:center;font-size:12px;border-radius:4px;
+  transition:.3s;position:relative;cursor:default;
+}
+.hm-label{font-weight:700;color:var(--text2);font-size:11px;padding:10px 8px;text-align:left;white-space:nowrap}
+.hm-th{font-weight:800;color:var(--text3);font-size:10px;text-align:center;padding:6px 4px;text-transform:uppercase}
+.hm-cell:hover::after{
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--bg4);border:1px solid var(--border2);color:var(--text);
+  padding:5px 10px;border-radius:6px;font-size:11px;white-space:nowrap;z-index:10;pointer-events:none;
+}
+.stock-critical{background:rgba(229,57,53,.7);color:white}
+.stock-low{background:rgba(255,145,0,.5);color:white}
+.stock-medium{background:rgba(255,214,0,.35);color:var(--yellow)}
+.stock-good{background:rgba(0,230,118,.3);color:var(--green)}
+.stock-excellent{background:rgba(0,230,118,.6);color:white}
+.heatmap-pulse{animation:hmPulse 2s ease-in-out infinite}
+@keyframes hmPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.last-updated{font-size:11px;color:var(--text3);text-align:right;margin-top:10px}
+.refresh-btn{
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--cyan);
+  padding:7px 16px;border-radius:50px;font-size:12px;font-weight:700;transition:.2s;
+}
+.refresh-btn:hover{background:rgba(0,212,255,.2)}
+.refresh-btn.spinning svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== DONORS ===== */
+.search-bar{
+  display:flex;gap:10px;max-width:680px;margin:0 auto 28px;flex-wrap:wrap;justify-content:center;
+}
+.search-bar input,.search-bar select{
+  padding:11px 16px;border:1px solid var(--border2);border-radius:50px;
+  font-size:14px;background:var(--bg2);color:var(--text);min-width:160px;flex:1;
+  transition:.2s;
+}
+.search-bar input:focus,.search-bar select:focus{border-color:var(--red);outline:none}
+.donor-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.donor-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;display:flex;align-items:flex-start;gap:14px;transition:.25s;
+}
+.donor-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.donor-card.on-cooldown{opacity:.7;border-left:3px solid var(--orange)}
+.donor-avatar{
+  width:52px;height:52px;border-radius:50%;background:rgba(229,57,53,.15);
+  border:2px solid rgba(229,57,53,.3);display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:var(--red);flex-shrink:0;
+}
+.donor-card.on-cooldown .donor-avatar{border-color:rgba(255,145,0,.3);color:var(--orange)}
+.donor-info{flex:1;min-width:0}
+.donor-info h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.donor-info p{font-size:12px;color:var(--text2);margin:2px 0}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:800;margin-top:4px}
+.badge-available{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.2)}
+.badge-cooldown{background:rgba(255,145,0,.12);color:var(--orange);border:1px solid rgba(255,145,0,.2)}
+.badge-unavailable{background:rgba(229,57,53,.12);color:var(--red);border:1px solid rgba(229,57,53,.2)}
+.cooldown-mini{font-size:10px;color:var(--orange);margin-top:3px;font-weight:600}
+
+/* ===== FORMS ===== */
+.form-container{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:36px;max-width:660px;margin:0 auto;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-weight:700;font-size:13px;color:var(--text2)}
+.form-group input,.form-group select,.form-group textarea{
+  padding:11px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);
+  font-size:14px;background:var(--bg3);color:var(--text);transition:.2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--red);outline:none;background:var(--bg4);
+}
+.form-group select option{background:var(--bg3)}
+.form-actions{margin-top:20px;display:flex;gap:10px;justify-content:center}
+
+/* ===== REQUEST SECTION ===== */
+.request-banner{
+  background:linear-gradient(135deg,rgba(229,57,53,.15),rgba(187,134,252,.1));
+  border:1px solid rgba(229,57,53,.3);border-radius:var(--radius);
+  padding:28px;text-align:center;max-width:700px;margin:0 auto 32px;
+}
+.request-banner h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.request-banner p{color:var(--text2);font-size:14px}
+
+/* ===== COMPAT TABLE ===== */
+.compat-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.compat-table{width:100%;border-collapse:collapse}
+.compat-table th{background:var(--red-dark);color:white;padding:12px 10px;font-size:13px;text-align:center}
+.compat-table td{padding:11px;text-align:center;font-size:13px;border-bottom:1px solid var(--border)}
+.compat-table tr:hover td{background:rgba(229,57,53,.06)}
+.compat-table .yes{color:var(--green);font-weight:900;font-size:16px}
+.compat-table .no{color:var(--border2)}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:300;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:28px;max-width:460px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h3{font-size:20px;margin-bottom:12px;color:var(--red)}
+.modal .close-btn{float:right;background:none;font-size:22px;color:var(--text3);line-height:1}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  padding:13px 24px;border-radius:12px;font-weight:600;font-size:14px;z-index:999;
+  transition:transform .4s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(0,230,118,.4);box-shadow:0 0 20px rgba(0,230,118,.15)}
+.toast.error{border-color:rgba(229,57,53,.4);box-shadow:0 0 20px rgba(229,57,53,.15)}
+
+/* ===== FOOTER ===== */
+footer{background:var(--bg2);border-top:1px solid var(--border);text-align:center;padding:28px 24px;font-size:13px;color:var(--text3);margin-top:40px}
+footer strong{color:var(--red)}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeInUp .4s ease forwards}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .form-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+  section{padding:40px 16px}
+  nav{padding:0 14px}
+  .nav-links a{padding:6px 10px;font-size:12px}
+  .form-container{padding:20px}
+}
+@media(max-width:480px){
+  .nav-links{gap:0}
+  .nav-links a{padding:5px 8px;font-size:11px}
+  .logo{font-size:17px}
+}
+
+/* ===== COOLDOWN TIMER SECTION ===== */
+.my-cooldown-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;max-width:500px;margin:0 auto 32px;text-align:center;
+}
+.my-cooldown-card h4{font-size:16px;font-weight:700;margin-bottom:6px}
+.my-cooldown-card p{font-size:13px;color:var(--text2);margin-bottom:16px}
+.cooldown-big{
+  font-size:40px;font-weight:900;
+  background:linear-gradient(135deg,var(--orange),var(--red));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cooldown-ready{color:var(--green);font-size:40px;font-weight:900}
+</style>
+</head>
+<body>
+
+<!-- ===== SOS BANNER ===== -->
+<div class="sos-banner" id="sos-banner">
+  <div class="sos-pulse">
+    <div class="sos-dot"></div>
+    <span>🚨 RARE BLOOD SOS — Urgent donors needed:</span>
+  </div>
+  <div class="sos-items" id="sos-items"></div>
+  <button class="sos-close" onclick="dismissSOS()">✕ Dismiss</button>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav id="main-nav">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    BloodBridge
+  </div>
+  <div class="nav-links">
+    <a href="#needs" class="active">🩸 Need</a>
+    <a href="#heatmap">🗺️ Heatmap</a>
+    <a href="#donors">👥 Donors</a>
+    <a href="#register">📝 Register</a>
+    <a href="#request">🆘 Request</a>
+    <a href="#compatibility">🔬 Compat</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <h1>Every Drop Counts.<br>Be a Hero Today.</h1>
+  <p>Connect blood donors with those in urgent need. Register, donate, and track live blood bank stocks — save lives in minutes.</p>
+  <div class="hero-btns">
+    <a href="#register" class="btn btn-red">🩸 Become a Donor</a>
+    <a href="#request" class="btn btn-outline">🆘 Request Blood</a>
+    <button class="btn btn-cyan" onclick="triggerSOSDemo()">💎 Rare Blood SOS</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-val" id="stat-donors">0</div><div class="stat-label">Donors</div></div>
+    <div class="stat"><div class="stat-val" id="stat-requests">0</div><div class="stat-label">Requests</div></div>
+    <div class="stat"><div class="stat-val" id="stat-lives">0</div><div class="stat-label">Lives Saved</div></div>
+    <div class="stat"><div class="stat-val" id="stat-banks" style="color:var(--cyan)">0</div><div class="stat-label">Blood Banks</div></div>
+  </div>
+</div>
+
+<!-- ===== ACTIVE BLOOD NEEDS ===== -->
+<section id="needs">
+  <div class="section-title">
+    <h2>🩸 Active Blood Requests</h2>
+    <p>People who urgently need blood right now</p>
+    <div class="section-line"></div>
+  </div>
+  <div class="tabs" id="need-tabs">
+    <button class="tab-btn active" data-filter="all">All</button>
+    <button class="tab-btn" data-filter="critical">🔴 Critical</button>
+    <button class="tab-btn" data-filter="moderate">🟠 Moderate</button>
+    <button class="tab-btn" data-filter="normal">🟢 Normal</button>
+    <button class="tab-btn" data-filter="rare">💎 Rare Blood</button>
+  </div>
+  <div class="need-grid" id="need-grid"></div>
+  <div style="text-align:center;padding:40px;color:var(--text3);display:none" id="need-empty">No requests match this filter.</div>
+</section>
+
+<!-- ===== HEATMAP ===== -->
+<section id="heatmap">
+  <div class="section-title">
+    <h2>🗺️ Live Blood Bank Stock Heatmap</h2>
+    <p>Real-time blood availability across cities — updated every 60 seconds</p>
+    <div class="section-line"></div>
+  </div>
+  <div class="heatmap-container">
+    <div class="heatmap-toolbar">
+      <div class="heatmap-legend">
+        <div class="legend-item"><div class="legend-box" style="background:rgba(229,57,53,.7)"></div>Critical (&lt;5)</div>
+        <div class="legend-item"><div class="legend-box" style="background:rgba(255,145,0,.5)"></div>Low (5-15)</div>
+        <div class="legend-item"><div class="legend-box" style="background:rgba(255,214,0,.35)"></div>Medium (16-30)</div>
+        <div class="legend-item"><div class="legend-box" style="background:rgba(0,230,118,.3)"></div>Good (31-50)</div>
+        <div class="legend-item"><div class="legend-box" style="background:rgba(0,230,118,.6)"></div>Excellent (50+)</div>
+      </div>
+      <button class="refresh-btn" id="refresh-btn" onclick="refreshHeatmap()">
+        <svg id="refresh-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        ↻ Refresh
+      </button>
+    </div>
+    <div id="heatmap-grid" class="heatmap-grid"></div>
+    <div class="last-updated" id="heatmap-updated">Last updated: —</div>
+  </div>
+</section>
+
+<!-- ===== FIND DONORS ===== -->
+<section id="donors">
+  <div class="section-title">
+    <h2>👥 Find Donors</h2>
+    <p>Search registered donors — cooldown status shown automatically</p>
+    <div class="section-line"></div>
+  </div>
+  <div class="search-bar">
+    <select id="search-group">
+      <option value="">All Blood Groups</option>
+      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+      <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+    </select>
+    <input type="text" id="search-city" placeholder="🔍 Search city...">
+    <select id="search-status">
+      <option value="">All Status</option>
+      <option value="available">✅ Available</option>
+      <option value="cooldown">⏳ On Cooldown</option>
+    </select>
+    <button class="btn btn-red" style="border-radius:50px;padding:10px 20px;font-size:13px" onclick="filterDonors()">Search</button>
+  </div>
+  <div class="donor-list" id="donor-list"></div>
+  <div style="text-align:center;padding:40px;color:var(--text3);display:none" id="donor-empty">
+    No donors found. <a href="#register" style="color:var(--red);font-weight:700">Register now!</a>
+  </div>
+</section>
+
+<!-- ===== REGISTER ===== -->
+<section id="register">
+  <div class="section-title">
+    <h2>📝 Register as Donor</h2>
+    <p>Join our life-saving network — cooldown tracked automatically</p>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Cooldown checker -->
+  <div class="my-cooldown-card">
+    <h4>⏱️ Check Your Donation Cooldown</h4>
+    <p>Whole blood donors must wait 56 days between donations</p>
+    <div style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap">
+      <input type="date" id="check-date" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:var(--radius-sm);font-size:14px">
+      <button class="btn btn-cyan" style="padding:10px 20px;font-size:13px" onclick="checkCooldown()">Check</button>
+    </div>
+    <div id="cooldown-result" style="margin-top:16px"></div>
+  </div>
+
+  <div class="form-container">
+    <form id="donor-form" onsubmit="return registerDonor(event)">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="d-name" required placeholder="Your full name"></div>
+        <div class="form-group"><label>Age *</label><input type="number" id="d-age" required min="18" max="65" placeholder="18–65"></div>
+        <div class="form-group"><label>Blood Group *</label>
+          <select id="d-blood" required><option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="d-phone" required placeholder="+91 XXXXXXXXXX"></div>
+        <div class="form-group"><label>City *</label><input type="text" id="d-city" required placeholder="Your city"></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="d-weight" min="45" placeholder="Min 45 kg"></div>
+        <div class="form-group full"><label>Last Donation Date</label><input type="date" id="d-lastdonation"></div>
+        <div class="form-group full"><label>Medical Conditions (if any)</label><textarea id="d-medical" rows="2" placeholder="Leave blank if none"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-red">🩸 Register as Donor</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== REQUEST ===== -->
+<section id="request">
+  <div class="section-title">
+    <h2>🆘 Request Blood</h2>
+    <p>Submit a blood request — matching donors are notified instantly</p>
+    <div class="section-line"></div>
+  </div>
+  <div class="request-banner">
+    <h3>🆘 Need Blood Urgently?</h3>
+    <p>Fill the form below. For rare blood types, our SOS alert will be triggered automatically to notify all matching donors in the region.</p>
+  </div>
+  <div class="form-container">
+    <form id="request-form" onsubmit="return submitRequest(event)">
+      <div class="form-grid">
+        <div class="form-group"><label>Patient Name *</label><input type="text" id="r-name" required placeholder="Patient's name"></div>
+        <div class="form-group"><label>Blood Group Needed *</label>
+          <select id="r-blood" required onchange="checkRareBlood(this.value)"><option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Units Required *</label><input type="number" id="r-units" required min="1" max="20" placeholder="Number of units"></div>
+        <div class="form-group"><label>Urgency *</label>
+          <select id="r-urgency" required><option value="">Select</option>
+            <option value="critical">🔴 Critical — Within hours</option>
+            <option value="moderate">🟠 Moderate — 1–2 days</option>
+            <option value="normal">🟢 Normal — Scheduled</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Hospital Name *</label><input type="text" id="r-hospital" required placeholder="Hospital name"></div>
+        <div class="form-group"><label>City *</label><input type="text" id="r-city" required placeholder="City"></div>
+        <div class="form-group"><label>Contact Phone *</label><input type="tel" id="r-phone" required placeholder="+91 XXXXXXXXXX"></div>
+        <div class="form-group"><label>Contact Name *</label><input type="text" id="r-contact" required placeholder="Who to contact"></div>
+        <div class="form-group full"><label>Additional Notes</label><textarea id="r-notes" rows="2" placeholder="Any additional details..."></textarea></div>
+      </div>
+      <div id="rare-warning" style="display:none;background:rgba(187,134,252,.1);border:1px solid rgba(187,134,252,.3);border-radius:var(--radius-sm);padding:12px;margin-top:12px;font-size:13px;color:var(--purple)">
+        💎 This is a rare blood type — SOS alert will auto-trigger to all nearby donors!
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-red">🆘 Submit Blood Request</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== COMPATIBILITY ===== -->
+<section id="compatibility">
+  <div class="section-title">
+    <h2>🔬 Blood Compatibility Chart</h2>
+    <p>Know who can donate to whom</p>
+    <div class="section-line"></div>
+  </div>
+  <div class="compat-wrap" style="overflow-x:auto">
+    <table class="compat-table">
+      <thead>
+        <tr><th>Donor ↓ / Recipient →</th><th>A+</th><th>A-</th><th>B+</th><th>B-</th><th>AB+</th><th>AB-</th><th>O+</th><th>O-</th></tr>
+      </thead>
+      <tbody id="compat-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== RESPOND MODAL ===== -->
+<div class="modal-overlay" id="respond-modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h3>🩸 Respond to Request</h3>
+    <p id="modal-info" style="margin-bottom:16px;color:var(--text2);font-size:13px"></p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Your Name</label><input type="text" id="resp-name" placeholder="Your full name"></div>
+      <div class="form-group full"><label>Your Phone</label><input type="tel" id="resp-phone" placeholder="+91 XXXXXXXXXX"></div>
+      <div class="form-group full"><label>Message (optional)</label><textarea id="resp-msg" rows="2" placeholder="I can donate today..."></textarea></div>
+    </div>
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn btn-red" onclick="confirmRespond()">✅ Confirm</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p>Made with ❤️ by <strong>BloodBridge</strong> — Connecting donors to save lives.</p>
+  <p style="margin-top:6px;font-size:11px">Every 2 seconds, someone needs blood. Be the reason someone lives.</p>
+</footer>
+
+<script>
+// ===================== CONSTANTS =====================
+const COOLDOWN_DAYS = 56; // whole blood
+const RARE_TYPES = ['O-','AB-','B-','A-'];
+const STORAGE = { donors:'bb_donors2', requests:'bb_requests2', lives:'bb_lives2' };
+const CITIES = ['Delhi','Mumbai','Bangalore','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad'];
+const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+
+// ===================== DATA =====================
+function getData(k){return JSON.parse(localStorage.getItem(k)||'[]')}
+function setData(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+function seedData(){
+  if(!getData(STORAGE.donors).length){
+    setData(STORAGE.donors,[
+      {id:1,name:"Rahul Sharma",age:28,blood:"O+",phone:"+91 9876543210",city:"Delhi",weight:72,lastDonation:"2026-10-01",medical:"",available:true},
+      {id:2,name:"Priya Patel",age:25,blood:"A+",phone:"+91 9123456789",city:"Mumbai",weight:58,lastDonation:"2026-11-20",medical:"",available:true},
+      {id:3,name:"Amit Kumar",age:32,blood:"B+",phone:"+91 9988776655",city:"Delhi",weight:80,lastDonation:"2026-07-10",medical:"",available:true},
+      {id:4,name:"Sneha Reddy",age:24,blood:"AB+",phone:"+91 9112233445",city:"Hyderabad",weight:55,lastDonation:"",medical:"",available:true},
+      {id:5,name:"Mohammed Ali",age:35,blood:"O-",phone:"+91 9556677889",city:"Chennai",weight:75,lastDonation:"2026-11-01",medical:"",available:true},
+      {id:6,name:"Kavya Nair",age:22,blood:"B-",phone:"+91 9334455667",city:"Bangalore",weight:52,lastDonation:"2026-11-15",medical:"",available:true},
+      {id:7,name:"Arjun Singh",age:30,blood:"A-",phone:"+91 9667788990",city:"Pune",weight:68,lastDonation:"2026-09-05",medical:"",available:true},
+      {id:8,name:"Meera Joshi",age:27,blood:"AB-",phone:"+91 9445566778",city:"Mumbai",weight:60,lastDonation:"2026-11-25",medical:"",available:true},
+    ]);
+  }
+  if(!getData(STORAGE.requests).length){
+    setData(STORAGE.requests,[
+      {id:1,patient:"Ravi Verma",blood:"O+",units:3,urgency:"critical",hospital:"AIIMS Delhi",city:"Delhi",phone:"+91 9876000111",contact:"Sunita Verma",notes:"Surgery tomorrow",date:"2026-11-29"},
+      {id:2,patient:"Ananya Das",blood:"A-",units:2,urgency:"moderate",hospital:"Apollo Mumbai",city:"Mumbai",phone:"+91 9123000222",contact:"Rajesh Das",notes:"Post-accident",date:"2026-11-28"},
+      {id:3,patient:"Baby Lakshmi",blood:"AB+",units:1,urgency:"critical",hospital:"Rainbow Children's Hosp.",city:"Hyderabad",phone:"+91 9112000333",contact:"Dr. Suresh",notes:"Infant — urgent",date:"2026-11-29"},
+      {id:4,patient:"Karan Singh",blood:"B+",units:2,urgency:"normal",hospital:"Fortis Bangalore",city:"Bangalore",phone:"+91 9556000444",contact:"Meera Singh",notes:"Scheduled surgery",date:"2026-11-27"},
+      {id:5,patient:"Fatima Khan",blood:"O-",units:4,urgency:"critical",hospital:"Medanta Delhi",city:"Delhi",phone:"+91 9001122334",contact:"Irfan Khan",notes:"Universal donor needed urgently",date:"2026-11-29"},
+      {id:6,patient:"Deepak Rao",blood:"AB-",units:1,urgency:"moderate",hospital:"Manipal Bangalore",city:"Bangalore",phone:"+91 9887766554",contact:"Suma Rao",notes:"Rare group needed",date:"2026-11-28"},
+    ]);
+  }
+  if(!localStorage.getItem(STORAGE.lives)) localStorage.setItem(STORAGE.lives,'147');
+}
+
+// ===================== COOLDOWN =====================
+function getDaysLeft(lastDonation){
+  if(!lastDonation) return 0;
+  const last = new Date(lastDonation);
+  const next = new Date(last.getTime() + COOLDOWN_DAYS * 86400000);
+  const now = new Date();
+  const diff = Math.ceil((next - now) / 86400000);
+  return diff > 0 ? diff : 0;
+}
+
+function checkCooldown(){
+  const dateVal = document.getElementById('check-date').value;
+  if(!dateVal) return showToast('Please select your last donation date','error');
+  const days = getDaysLeft(dateVal);
+  const el = document.getElementById('cooldown-result');
+  if(days <= 0){
+    el.innerHTML = `<div class="cooldown-ready">✅ Ready!</div><p style="color:var(--green);margin-top:6px;font-size:13px">You are eligible to donate blood today.</p>`;
+  } else {
+    const pct = Math.round(((COOLDOWN_DAYS - days) / COOLDOWN_DAYS) * 100);
+    const readyDate = new Date(new Date(dateVal).getTime() + COOLDOWN_DAYS * 86400000).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    el.innerHTML = `
+      <div class="cooldown-big">${days} days left</div>
+      <p style="color:var(--orange);font-size:13px;margin-top:6px">Ready on ${readyDate}</p>
+      <div style="background:var(--bg3);border-radius:50px;height:8px;margin:12px auto;max-width:260px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:50px;transition:width 1s"></div>
+      </div>
+      <p style="font-size:11px;color:var(--text3)">${pct}% of cooldown completed</p>`;
+  }
+}
+
+// ===================== HEATMAP =====================
+let heatmapData = {};
+function generateHeatmap(){
+  const data = {};
+  CITIES.forEach(city=>{
+    data[city] = {};
+    BLOOD_TYPES.forEach(bt=>{
+      // Rare types have lower stock
+      const isRare = RARE_TYPES.includes(bt);
+      const max = isRare ? 25 : 65;
+      const min = isRare ? 1 : 5;
+      data[city][bt] = Math.floor(Math.random()*(max-min)+min);
+    });
+  });
+  return data;
+}
+
+function stockClass(val){
+  if(val < 5) return 'stock-critical';
+  if(val < 16) return 'stock-low';
+  if(val < 31) return 'stock-medium';
+  if(val < 51) return 'stock-good';
+  return 'stock-excellent';
+}
+function stockLabel(val){
+  if(val < 5) return '🔴 Critical';
+  if(val < 16) return '🟠 Low';
+  if(val < 31) return '🟡 Medium';
+  if(val < 51) return '🟢 Good';
+  return '✅ Excellent';
+}
+
+function renderHeatmap(){
+  const grid = document.getElementById('heatmap-grid');
+  const cols = BLOOD_TYPES.length + 1;
+  grid.style.gridTemplateColumns = `140px ${BLOOD_TYPES.map(()=>'1fr').join(' ')}`;
+
+  let html = `<div class="hm-th" style="text-align:left">City / Blood</div>`;
+  BLOOD_TYPES.forEach(bt=>{
+    const isRare = RARE_TYPES.includes(bt);
+    html += `<div class="hm-th" style="${isRare?'color:var(--purple)':''}">
+      ${bt}${isRare ? '<br><span style="font-size:9px">💎</span>' : ''}
+    </div>`;
+  });
+
+  CITIES.forEach((city,ci)=>{
+    html += `<div class="hm-label">${city}</div>`;
+    BLOOD_TYPES.forEach(bt=>{
+      const val = heatmapData[city]?.[bt] ?? 0;
+      const isCritical = val < 5;
+      html += `<div class="hm-cell ${stockClass(val)} ${isCritical?'heatmap-pulse':''}"
+        data-tip="${city} ${bt}: ${val} units — ${stockLabel(val)}">
+        ${val}
+      </div>`;
+    });
+  });
+  grid.innerHTML = html;
+  document.getElementById('heatmap-updated').textContent = 'Last updated: '+new Date().toLocaleTimeString();
+}
+
+function refreshHeatmap(){
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  btn.disabled = true;
+  setTimeout(()=>{
+    heatmapData = generateHeatmap();
+    renderHeatmap();
+    checkSOSFromHeatmap();
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+    showToast('🗺️ Heatmap refreshed with live data','success');
+  }, 800);
+}
+
+// Auto-refresh every 60s
+setInterval(()=>{
+  heatmapData = generateHeatmap();
+  renderHeatmap();
+  checkSOSFromHeatmap();
+}, 60000);
+
+// ===================== SOS =====================
+let sosActive = false;
+
+function checkSOSFromHeatmap(){
+  const criticalRare = [];
+  RARE_TYPES.forEach(bt=>{
+    CITIES.forEach(city=>{
+      if((heatmapData[city]?.[bt] ?? 99) < 5){
+        const key = `${bt} in ${city}`;
+        if(!criticalRare.includes(key)) criticalRare.push(key);
+      }
+    });
+  });
+  if(criticalRare.length > 0) triggerSOS(criticalRare);
+}
+
+function triggerSOS(items){
+  const banner = document.getElementById('sos-banner');
+  const nav = document.getElementById('main-nav');
+  const itemsEl = document.getElementById('sos-items');
+  itemsEl.innerHTML = items.slice(0,5).map(i=>`<span class="sos-tag">${i}</span>`).join('');
+  banner.classList.add('active');
+  nav.classList.add('sos-pushed');
+  nav.style.top = '40px';
+  sosActive = true;
+}
+
+function triggerSOSDemo(){
+  const demoItems = ['O- in Delhi','AB- in Mumbai','B- in Bangalore'];
+  triggerSOS(demoItems);
+  showToast('🚨 Rare Blood SOS mode activated!','error');
+}
+
+function dismissSOS(){
+  document.getElementById('sos-banner').classList.remove('active');
+  document.getElementById('main-nav').style.top = '0';
+  document.getElementById('main-nav').classList.remove('sos-pushed');
+  sosActive = false;
+}
+
+function checkRareBlood(val){
+  const warn = document.getElementById('rare-warning');
+  warn.style.display = RARE_TYPES.includes(val) ? 'block' : 'none';
+}
+
+// ===================== RENDER NEEDS =====================
+function renderNeeds(filter='all'){
+  const grid = document.getElementById('need-grid');
+  const empty = document.getElementById('need-empty');
+  let reqs = getData(STORAGE.requests);
+  if(filter==='rare') reqs = reqs.filter(r=>RARE_TYPES.includes(r.blood));
+  else if(filter!=='all') reqs = reqs.filter(r=>r.urgency===filter);
+  if(!reqs.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const isRare = bt => RARE_TYPES.includes(bt);
+  grid.innerHTML = reqs.map((r,i)=>`
+    <div class="need-card ${isRare(r.blood)?'rare':''} animate-in" style="animation-delay:${i*.07}s">
+      <div><span class="urgency urgency-${r.urgency}">${r.urgency}</span></div>
+      <div class="blood-type-big">${r.blood}</div>
+      <h3>${r.patient}</h3>
+      <div class="details">
+        <span>🏥 ${r.hospital}</span>
+        <span>📍 ${r.city}</span>
+        <span>💉 ${r.units} unit(s) needed</span>
+        <span>📞 ${r.contact}</span>
+        <span>📅 ${r.date}</span>
+        ${r.notes?`<span>📝 ${r.notes}</span>`:''}
+      </div>
+      <button class="respond-btn" onclick="openRespondModal(${r.id})">🤝 I Can Donate</button>
+    </div>`).join('');
+}
+
+// ===================== RENDER DONORS =====================
+function renderDonors(group='',city='',statusFilter=''){
+  const list = document.getElementById('donor-list');
+  const empty = document.getElementById('donor-empty');
+  let donors = getData(STORAGE.donors);
+  if(group) donors = donors.filter(d=>d.blood===group);
+  if(city) donors = donors.filter(d=>d.city.toLowerCase().includes(city.toLowerCase()));
+
+  // Compute cooldown
+  donors = donors.map(d=>{
+    const daysLeft = getDaysLeft(d.lastDonation);
+    return {...d, daysLeft, onCooldown: daysLeft > 0};
+  });
+
+  if(statusFilter==='available') donors = donors.filter(d=>!d.onCooldown);
+  if(statusFilter==='cooldown') donors = donors.filter(d=>d.onCooldown);
+
+  if(!donors.length){ list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  list.innerHTML = donors.map((d,i)=>`
+    <div class="donor-card ${d.onCooldown?'on-cooldown':''} animate-in" style="animation-delay:${i*.05}s">
+      <div class="donor-avatar">${d.blood}</div>
+      <div class="donor-info">
+        <h4>${d.name}</h4>
+        <p>📍 ${d.city} · Age ${d.age}</p>
+        <p>📞 ${d.phone}</p>
+        ${d.onCooldown
+          ? `<span class="badge badge-cooldown">⏳ On Cooldown</span>
+             <div class="cooldown-mini">Ready in ${d.daysLeft} day${d.daysLeft===1?'':'s'}</div>`
+          : `<span class="badge badge-available">✅ Available Now</span>`
+        }
+      </div>
+    </div>`).join('');
+}
+
+// ===================== COMPATIBILITY =====================
+function renderCompatibility(){
+  const compat={
+    'O-':['A+','A-','B+','B-','AB+','AB-','O+','O-'],
+    'O+':['A+','B+','AB+','O+'],
+    'A-':['A+','A-','AB+','AB-'],
+    'A+':['A+','AB+'],
+    'B-':['B+','B-','AB+','AB-'],
+    'B+':['B+','AB+'],
+    'AB-':['AB+','AB-'],
+    'AB+':['AB+'],
+  };
+  document.getElementById('compat-body').innerHTML = BLOOD_TYPES.map(donor=>`
+    <tr>
+      <td style="font-weight:800;text-align:left;padding-left:16px;color:${RARE_TYPES.includes(donor)?'var(--purple)':'var(--red)'}">
+        ${donor}${RARE_TYPES.includes(donor)?' 💎':''}
+      </td>
+      ${BLOOD_TYPES.map(r=>`<td class="${compat[donor].includes(r)?'yes':'no'}">${compat[donor].includes(r)?'✓':'—'}</td>`).join('')}
+    </tr>`).join('');
+}
+
+// ===================== ACTIONS =====================
+function registerDonor(e){
+  e.preventDefault();
+  const donors = getData(STORAGE.donors);
+  const d = {
+    id:Date.now(),
+    name:document.getElementById('d-name').value.trim(),
+    age:+document.getElementById('d-age').value,
+    blood:document.getElementById('d-blood').value,
+    phone:document.getElementById('d-phone').value.trim(),
+    city:document.getElementById('d-city').value.trim(),
+    weight:+document.getElementById('d-weight').value||0,
+    lastDonation:document.getElementById('d-lastdonation').value,
+    medical:document.getElementById('d-medical').value.trim(),
+    available:true
+  };
+  if(d.age<18||d.age>65) return showToast('Age must be 18–65','error');
+  if(d.weight&&d.weight<45) return showToast('Weight must be ≥ 45 kg','error');
+  donors.push(d);
+  setData(STORAGE.donors,donors);
+  document.getElementById('donor-form').reset();
+  showToast('🎉 Registered! You are now a BloodBridge donor.','success');
+  renderDonors();
+  updateStats();
+  return false;
+}
+
+function submitRequest(e){
+  e.preventDefault();
+  const reqs = getData(STORAGE.requests);
+  const r = {
+    id:Date.now(),
+    patient:document.getElementById('r-name').value.trim(),
+    blood:document.getElementById('r-blood').value,
+    units:+document.getElementById('r-units').value,
+    urgency:document.getElementById('r-urgency').value,
+    hospital:document.getElementById('r-hospital').value.trim(),
+    city:document.getElementById('r-city').value.trim(),
+    phone:document.getElementById('r-phone').value.trim(),
+    contact:document.getElementById('r-contact').value.trim(),
+    notes:document.getElementById('r-notes').value.trim(),
+    date:new Date().toISOString().split('T')[0]
+  };
+  reqs.push(r);
+  setData(STORAGE.requests,reqs);
+  document.getElementById('request-form').reset();
+  document.getElementById('rare-warning').style.display='none';
+  showToast('🆘 Request submitted! Donors being notified.','success');
+  if(RARE_TYPES.includes(r.blood)) triggerSOS([`${r.blood} in ${r.city}`]);
+  renderNeeds();
+  updateStats();
+  return false;
+}
+
+function filterDonors(){
+  renderDonors(
+    document.getElementById('search-group').value,
+    document.getElementById('search-city').value,
+    document.getElementById('search-status').value
+  );
+}
+
+let currentRespondId=null;
+function openRespondModal(id){
+  currentRespondId=id;
+  const r=getData(STORAGE.requests).find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modal-info').textContent=`Patient: ${r.patient} | Blood: ${r.blood} | ${r.hospital}, ${r.city}`;
+  document.getElementById('respond-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('respond-modal').classList.remove('open');currentRespondId=null}
+function confirmRespond(){
+  const name=document.getElementById('resp-name').value.trim();
+  const phone=document.getElementById('resp-phone').value.trim();
+  if(!name||!phone) return showToast('Please enter name and phone','error');
+  const lives=+localStorage.getItem(STORAGE.lives)+1;
+  localStorage.setItem(STORAGE.lives,lives);
+  closeModal();
+  showToast(`🙏 Thank you, ${name}! The family will contact you soon.`,'success');
+  document.getElementById('resp-name').value='';
+  document.getElementById('resp-phone').value='';
+  document.getElementById('resp-msg').value='';
+  updateStats();
+}
+
+// ===================== TOAST =====================
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ===================== STATS =====================
+function updateStats(){
+  animateCount('stat-donors',getData(STORAGE.donors).length);
+  animateCount('stat-requests',getData(STORAGE.requests).length);
+  animateCount('stat-lives',+localStorage.getItem(STORAGE.lives)||0);
+  animateCount('stat-banks',24);
+}
+function animateCount(id,target){
+  const el=document.getElementById(id);
+  let cur=0,step=Math.max(1,Math.floor(target/30));
+  const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.textContent=cur},30);
+}
+
+// ===================== NAV =====================
+document.getElementById('need-tabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('tab-btn')) return;
+  document.querySelectorAll('#need-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  renderNeeds(e.target.dataset.filter);
+});
+const sections=document.querySelectorAll('section');
+const navLinks=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id});
+  navLinks.forEach(a=>{a.classList.remove('active');if(a.getAttribute('href')==='#'+cur)a.classList.add('active')});
+});
+
+// ===================== INIT =====================
+seedData();
+heatmapData = generateHeatmap();
+renderNeeds();
+renderHeatmap();
+renderDonors();
+renderCompatibility();
+updateStats();
+
+// Auto-check SOS on load
+setTimeout(checkSOSFromHeatmap, 1200);
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. Protocol</title>
+    <link rel = "stylesheet" href = "style.css">
+    <style>
+        body {
+            background-color: #b41616;
+            color: #0ff;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* --- 3D Core Animation --- */
+        .arc-reactor {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            transform-style: preserve-3d;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid #0ff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #0ff, inset 0 0 15px #0ff;
+            transform-style: preserve-3d;
+        }
+
+        .ring-1 { width: 280px; height: 280px; border-left: transparent; border-right: transparent; animation: spin 4s linear infinite; }
+        .ring-2 { width: 240px; height: 240px; border-top: transparent; border-bottom: transparent; animation: spin-rev 6s linear infinite; }
+        .ring-3 { width: 200px; height: 200px; border: 4px dotted rgb(19, 100, 100); animation: spin 10s linear infinite; }
+        .core { width: 100px; height: 100px; background: radial-gradient(circle, #fff, #0ff, transparent); border-radius: 50%; box-shadow: 0 0 50px #0ff; }
+
+        @keyframes spin { 0% { transform: translate(-50%, -50%) rotateZ(0deg) rotateX(20deg); } 100% { transform: translate(-50%, -50%) rotateZ(360deg) rotateX(20deg); } }
+        @keyframes spin-rev { 0% { transform: translate(-50%, -50%) rotateZ(360deg) rotateY(20deg); } 100% { transform: translate(-50%, -50%) rotateZ(0deg) rotateY(20deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        /* --- Interface Elements --- */
+        .hud-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+        
+        .status-box {
+            border: 1px solid #0ff;
+            padding: 15px;
+            background: rgba(0, 20, 20, 0.8);
+            width: 300px;
+        }
+
+        #output-log {
+            height: 150px;
+            overflow-y: auto;
+            font-size: 14px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #005555;
+        }
+
+        .input-area {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            text-align: center;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #0ff;
+            color: #fff;
+            font-size: 20px;
+            width: 400px;
+            text-align: center;
+            outline: none;
+            padding: 10px;
+            text-shadow: 0 0 5px #0ff;
+        }
+
+        /* --- Sound Wave Visualizer Simulation --- */
+        .waves {
+            position: absolute;
+            bottom: 150px;
+            display: flex;
+            gap: 5px;
+            height: 30px;
+            align-items: center;
+        }
+        .bar {
+            width: 5px;
+            background: #0ff;
+            animation: wave 1s infinite;
+        }
+        @keyframes wave { 0%, 100% { height: 5px; } 50% { height: 30px; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="hud-overlay">
+        <div class="status-box">
+            <h3>SYSTEM STATUS</h3>
+            <div id="output-log">
+                <p>> Initializing J.A.R.V.I.S...</p>
+                <p>> Systems Online.</p>
+                <p>> Waiting for input...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="arc-reactor">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring core"></div>
+    </div>
+
+    <div class="waves" id="voice-waves" style="opacity: 0;">
+        <div class="bar" style="animation-duration: 0.5s"></div>
+        <div class="bar" style="animation-duration: 0.7s"></div>
+        <div class="bar" style="animation-duration: 0.3s"></div>
+        <div class="bar" style="animation-duration: 0.6s"></div>
+        <div class="bar" style="animation-duration: 0.4s"></div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Type a command (e.g., 'Status', 'Time', 'Youtube')..." autofocus>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('user-input');
+        const outputLog = document.getElementById('output-log');
+        const waves = document.getElementById('voice-waves');
+
+        // Text to Speech Setup
+        function speak(text) {
+            waves.style.opacity = 1;
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Try to find a robotic or deep voice
+            const voices = window.speechSynthesis.getVoices();
+            const jarvisVoice = voices.find(voice => voice.name.includes('Google US English')) || voices[0];
+            utterance.voice = jarvisVoice;
+            utterance.pitch = 0.8;
+            utterance.rate = 1;
+
+            utterance.onend = () => {
+                waves.style.opacity = 0;
+            };
+
+            window.speechSynthesis.speak(utterance);
+            log("JARVIS: " + text);
+        }
+
+        function log(message) {
+            const p = document.createElement('p');
+            p.textContent = `> ${message}`;
+            outputLog.appendChild(p);
+            outputLog.scrollTop = outputLog.scrollHeight;
+        }
+
+        function processCommand(command) {
+            command = command.toLowerCase();
+
+            if (command.includes('hello') || command.includes('hi')) {
+                speak("Greetings, sir. All systems are fully operational.");
+            } 
+            else if (command.includes('time')) {
+                const now = new Date();
+                speak("The current time is " + now.toLocaleTimeString());
+            } 
+            else if (command.includes('date')) {
+                const now = new Date();
+                speak("Today is " + now.toDateString());
+            }
+            else if (command.includes('open google')) {
+                speak("Opening Google, sir.");
+                window.open('https://google.com', '_blank');
+            }
+            else if (command.includes('youtube')) {
+                speak("Accessing YouTube database.");
+                window.open('https://youtube.com', '_blank');
+            }
+            else if (command.includes('status') || command.includes('report')) {
+                speak("Analyzing... CPU at optimal temperature. Network connection stable. Arc reactor capacity at 100%.");
+            }
+            else if (command.includes('shutdown')) {
+                speak("Powering down systems. Goodbye, sir.");
+                document.body.style.opacity = "0";
+                document.body.style.transition = "opacity 2s";
+            }
+            else {
+                speak("I am not sure how to process that command yet, sir.");
+            }
+        }
+
+        // Listen for "Enter" key
+        inputField.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const command = inputField.value;
+                log("USER: " + command);
+                processCommand(command);
+                inputField.value = '';
+            }
+        });
+
+        // Initialize voice on load (browsers sometimes block auto-audio)
+        window.addEventListener('click', () => {
+            if(!window.speechSynthesis.speaking) {
+                // Dummy speak to initialize audio context
+                const u = new SpeechSynthesisUtterance("");
+                window.speechSynthesis.speak(u);
+            }
+        }, {once:true});
+
+    </script>
+</body>
+</html>
