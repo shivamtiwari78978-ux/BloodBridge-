@@ -444,10 +444,16 @@ footer strong{color:var(--red)}
         <div class="legend-item"><div class="legend-box" style="background:rgba(0,230,118,.3)"></div>Good (31-50)</div>
         <div class="legend-item"><div class="legend-box" style="background:rgba(0,230,118,.6)"></div>Excellent (50+)</div>
       </div>
-      <button class="refresh-btn" id="refresh-btn" onclick="refreshHeatmap()">
-        <svg id="refresh-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-        ↻ Refresh
-      </button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="heatmap-region" onchange="renderHeatmap()">
+          <option value="all">All Cities (13)</option>
+          <option value="mp">Madhya Pradesh (5)</option>
+        </select>
+        <button class="refresh-btn" id="refresh-btn" onclick="refreshHeatmap()">
+          <svg id="refresh-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          ↻ Refresh
+        </button>
+      </div>
     </div>
     <div id="heatmap-grid" class="heatmap-grid"></div>
     <div class="last-updated" id="heatmap-updated">Last updated: —</div>
@@ -467,7 +473,7 @@ footer strong{color:var(--red)}
       <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
       <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
     </select>
-    <input type="text" id="search-city" placeholder="🔍 Search city...">
+    <input type="text" id="search-city" list="city-options" placeholder="🔍 Search city (e.g. Bhopal, Indore, Satna)...">
     <select id="search-status">
       <option value="">All Status</option>
       <option value="available">✅ Available</option>
@@ -512,7 +518,7 @@ footer strong{color:var(--red)}
           </select>
         </div>
         <div class="form-group"><label>Phone *</label><input type="tel" id="d-phone" required placeholder="+91 XXXXXXXXXX"></div>
-        <div class="form-group"><label>City *</label><input type="text" id="d-city" required placeholder="Your city"></div>
+        <div class="form-group"><label>City *</label><input type="text" id="d-city" list="city-options" required placeholder="Your city (e.g. Bhopal, Satna)"></div>
         <div class="form-group"><label>Weight (kg)</label><input type="number" id="d-weight" min="45" placeholder="Min 45 kg"></div>
         <div class="form-group full"><label>Last Donation Date</label><input type="date" id="d-lastdonation"></div>
         <div class="form-group full"><label>Medical Conditions (if any)</label><textarea id="d-medical" rows="2" placeholder="Leave blank if none"></textarea></div>
@@ -554,7 +560,7 @@ footer strong{color:var(--red)}
           </select>
         </div>
         <div class="form-group"><label>Hospital Name *</label><input type="text" id="r-hospital" required placeholder="Hospital name"></div>
-        <div class="form-group"><label>City *</label><input type="text" id="r-city" required placeholder="City"></div>
+        <div class="form-group"><label>City *</label><input type="text" id="r-city" list="city-options" required placeholder="City (e.g. Indore, Sagar)"></div>
         <div class="form-group"><label>Contact Phone *</label><input type="tel" id="r-phone" required placeholder="+91 XXXXXXXXXX"></div>
         <div class="form-group"><label>Contact Name *</label><input type="text" id="r-contact" required placeholder="Who to contact"></div>
         <div class="form-group full"><label>Additional Notes</label><textarea id="r-notes" rows="2" placeholder="Any additional details..."></textarea></div>
@@ -606,6 +612,22 @@ footer strong{color:var(--red)}
 
 <div class="toast" id="toast"></div>
 
+<datalist id="city-options">
+  <option value="Bhopal">
+  <option value="Indore">
+  <option value="Satna">
+  <option value="Maihar">
+  <option value="Sagar">
+  <option value="Delhi">
+  <option value="Mumbai">
+  <option value="Bangalore">
+  <option value="Hyderabad">
+  <option value="Chennai">
+  <option value="Kolkata">
+  <option value="Pune">
+  <option value="Ahmedabad">
+</datalist>
+
 <footer>
   <p>Made with ❤️ by <strong>BloodBridge</strong> — Connecting donors to save lives.</p>
   <p style="margin-top:6px;font-size:11px">Every 2 seconds, someone needs blood. Be the reason someone lives.</p>
@@ -615,8 +637,9 @@ footer strong{color:var(--red)}
 // ===================== CONSTANTS =====================
 const COOLDOWN_DAYS = 56; // whole blood
 const RARE_TYPES = ['O-','AB-','B-','A-'];
-const STORAGE = { donors:'bb_donors2', requests:'bb_requests2', lives:'bb_lives2' };
-const CITIES = ['Delhi','Mumbai','Bangalore','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad'];
+const STORAGE = { donors:'bb_donors3', requests:'bb_requests3', lives:'bb_lives3' };
+const MP_CITIES = ['Bhopal','Indore','Satna','Maihar','Sagar'];
+const CITIES = ['Delhi','Mumbai','Bangalore','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad','Bhopal','Indore','Satna','Maihar','Sagar'];
 const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 
 // ===================== DATA =====================
@@ -634,6 +657,11 @@ function seedData(){
       {id:6,name:"Kavya Nair",age:22,blood:"B-",phone:"+91 9334455667",city:"Bangalore",weight:52,lastDonation:"2026-11-15",medical:"",available:true},
       {id:7,name:"Arjun Singh",age:30,blood:"A-",phone:"+91 9667788990",city:"Pune",weight:68,lastDonation:"2026-09-05",medical:"",available:true},
       {id:8,name:"Meera Joshi",age:27,blood:"AB-",phone:"+91 9445566778",city:"Mumbai",weight:60,lastDonation:"2026-11-25",medical:"",available:true},
+      {id:9,name:"Ankit Tiwari",age:26,blood:"O+",phone:"+91 9826112233",city:"Bhopal",weight:70,lastDonation:"2026-08-20",medical:"",available:true},
+      {id:10,name:"Ritu Verma",age:24,blood:"A+",phone:"+91 9827223344",city:"Indore",weight:56,lastDonation:"",medical:"",available:true},
+      {id:11,name:"Vivek Mishra",age:29,blood:"B+",phone:"+91 9752334455",city:"Satna",weight:74,lastDonation:"2026-11-10",medical:"",available:true},
+      {id:12,name:"Pooja Baghel",age:23,blood:"O-",phone:"+91 9425445566",city:"Maihar",weight:54,lastDonation:"2026-07-01",medical:"",available:true},
+      {id:13,name:"Saurabh Dubey",age:31,blood:"AB+",phone:"+91 9993556677",city:"Sagar",weight:69,lastDonation:"2026-09-18",medical:"",available:true},
     ]);
   }
   if(!getData(STORAGE.requests).length){
@@ -644,6 +672,11 @@ function seedData(){
       {id:4,patient:"Karan Singh",blood:"B+",units:2,urgency:"normal",hospital:"Fortis Bangalore",city:"Bangalore",phone:"+91 9556000444",contact:"Meera Singh",notes:"Scheduled surgery",date:"2026-11-27"},
       {id:5,patient:"Fatima Khan",blood:"O-",units:4,urgency:"critical",hospital:"Medanta Delhi",city:"Delhi",phone:"+91 9001122334",contact:"Irfan Khan",notes:"Universal donor needed urgently",date:"2026-11-29"},
       {id:6,patient:"Deepak Rao",blood:"AB-",units:1,urgency:"moderate",hospital:"Manipal Bangalore",city:"Bangalore",phone:"+91 9887766554",contact:"Suma Rao",notes:"Rare group needed",date:"2026-11-28"},
+      {id:7,patient:"Ramesh Patel",blood:"B+",units:2,urgency:"critical",hospital:"AIIMS Bhopal",city:"Bhopal",phone:"+91 9826001122",contact:"Neha Patel",notes:"Emergency trauma ward",date:"2026-12-02"},
+      {id:8,patient:"Aarti Chouhan",blood:"O-",units:2,urgency:"critical",hospital:"MY Hospital Indore",city:"Indore",phone:"+91 9827002233",contact:"Vikram Chouhan",notes:"Rare group needed urgently",date:"2026-12-02"},
+      {id:9,patient:"Manoj Shukla",blood:"A+",units:1,urgency:"moderate",hospital:"District Hospital Satna",city:"Satna",phone:"+91 9752003344",contact:"Reena Shukla",notes:"Dialysis support",date:"2026-12-01"},
+      {id:10,patient:"Sunita Sen",blood:"AB-",units:1,urgency:"critical",hospital:"Civil Hospital Maihar",city:"Maihar",phone:"+91 9425004455",contact:"Rakesh Sen",notes:"Maternity ward urgent",date:"2026-12-02"},
+      {id:11,patient:"Harish Jain",blood:"O+",units:2,urgency:"normal",hospital:"BMC Hospital Sagar",city:"Sagar",phone:"+91 9993005566",contact:"Alka Jain",notes:"Scheduled orthopedic surgery",date:"2026-12-01"},
     ]);
   }
   if(!localStorage.getItem(STORAGE.lives)) localStorage.setItem(STORAGE.lives,'147');
@@ -724,8 +757,12 @@ function renderHeatmap(){
     </div>`;
   });
 
-  CITIES.forEach((city,ci)=>{
-    html += `<div class="hm-label">${city}</div>`;
+  const region = document.getElementById('heatmap-region')?.value || 'all';
+  const visibleCities = region === 'mp' ? MP_CITIES : CITIES;
+
+  visibleCities.forEach((city,ci)=>{
+    const isMP = MP_CITIES.includes(city);
+    html += `<div class="hm-label">${city}${isMP ? ' <span style="font-size:9px;color:var(--cyan)">(MP)</span>' : ''}</div>`;
     BLOOD_TYPES.forEach(bt=>{
       const val = heatmapData[city]?.[bt] ?? 0;
       const isCritical = val < 5;
@@ -788,7 +825,7 @@ function triggerSOS(items){
 }
 
 function triggerSOSDemo(){
-  const demoItems = ['O- in Delhi','AB- in Mumbai','B- in Bangalore'];
+  const demoItems = ['O- in Bhopal','AB- in Indore','B- in Satna','O- in Maihar','A- in Sagar'];
   triggerSOS(demoItems);
   showToast('🚨 Rare Blood SOS mode activated!','error');
 }
@@ -986,7 +1023,7 @@ function updateStats(){
   animateCount('stat-donors',getData(STORAGE.donors).length);
   animateCount('stat-requests',getData(STORAGE.requests).length);
   animateCount('stat-lives',+localStorage.getItem(STORAGE.lives)||0);
-  animateCount('stat-banks',24);
+  animateCount('stat-banks',CITIES.length*3);
 }
 function animateCount(id,target){
   const el=document.getElementById(id);
